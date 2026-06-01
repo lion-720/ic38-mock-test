@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IC-38 Full Mock Test Application</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0288d1; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-weight: bold; }
+        .question-block { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .question-text { font-size: 1.1rem; font-weight: bold; margin-bottom: 12px; color: #222; }
+        .options { list-style: none; padding: 0; }
+        .option-item { margin-bottom: 8px; }
+        label { display: block; padding: 10px 15px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        label:hover { background: #e1f5fe; border-color: #039be5; }
+        input[type="radio"] { margin-right: 10px; transform: scale(1.1); }
+        .btn-submit { display: block; width: 100%; max-width: 250px; margin: 30px auto; padding: 15px; background: #0288d1; color: white; border: none; border-radius: 5px; font-size: 1.1rem; font-weight: bold; cursor: pointer; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-submit:hover { background: #01579b; }
+        #result-box { display: none; margin-top: 30px; padding: 20px; border-radius: 5px; text-align: center; font-size: 1.2rem; font-weight: bold; }
+        .pass { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .correct-ans { background-color: #d4edda !important; border-color: #28a745 !important; font-weight: bold; }
+        .wrong-ans { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        .info { text-align: center; margin-top: 10px; color: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>IC-38 Exam Simulator</h1>
+    <div class="subtitle">50 Questions • 60 Minutes • Passing Mark: 17/50 (35%)</div>
+    <form id="quizForm"></form>
+    <button type="button" class="btn-submit" onclick="gradeQuiz()">Submit Test</button>
+    <div id="result-box"></div>
+    <div class="info">Select your answer for each question and click Submit Test. Correct answers turn green and wrong selections turn red.</div>
+</div>
+
+<script>
+const questions = [
+    { q: "Which of the following is the primary purpose of risk pooling in insurance?", o: ["To increase the premium prices for high-risk individuals", "To eliminate all risks completely from society", "To spread the financial losses of a few across a large group of people", "To maximize the investment profits of the insurance firm"], a: 2 },
+    { q: "What type of risk is generally considered uninsurable by commercial insurance companies?", o: ["Pure risks", "Speculative risks", "Particular risks", "Fundamental risks with low frequency"], a: 1 },
+    { q: "In insurance, a condition or situation that increases the probability or severity of a loss is called a:", o: ["Peril", "Risk", "Hazard", "Indemnity"], a: 2 },
+    { q: "If an individual buys an insurance policy on a neighbor's house with the hope of collecting money if it burns down, which legal principle is breached?", o: ["Principle of Indemnity", "Principle of Insurable Interest", "Principle of Subrogation", "Principle of Contribution"], a: 1 },
+    { q: "Under the principle of 'Utmost Good Faith' (Uberrima Fides), what are the parties to an insurance contract required to disclose?", o: ["Only facts that the proposer considers important", "All material facts that could influence the underwriting decision", "Only physical financial assets owned by the family", "No information until the claim arises"], a: 1 },
+    { q: "Which principle states that the insured should be restored to the same financial position after a loss as they occupied immediately prior to the loss?", o: ["Principle of Subrogation", "Principle of Contribution", "Principle of Indemnity", "Principle of Proximate Cause"], a: 2 },
+    { q: "Why does the Principle of Indemnity not apply strictly to life insurance contracts?", o: ["Life insurance is highly regulated by the government", "Human life cannot be measured or compensated in exact monetary terms", "Life insurance premiums are too volatile", "Life insurance claims are always settled via cashless modes"], a: 1 },
+    { q: "After paying a full claim for a stolen car, the insurance company gains the legal right to recover the vehicle or sue the thief. This right is derived from:", o: ["Contribution", "Subrogation", "Mitigation", "Co-insurance"], a: 1 },
+    { q: "If a loss is caused by a sequence of events, the most dominant and effective cause that sets the chain of events in motion is called the:", o: ["Remote cause", "Concurrent cause", "Proximate cause", "Immediate cause"], a: 2 },
+    { q: "What type of contract is an insurance policy where one party (the insurer) drafts the terms and the other party (the insured) must accept or reject them as a whole?", o: ["Contract of Adhesion", "Aleatory Contract", "Unilateral Contract", "Personal Contract"], a: 0 },
+    { q: "Which apex statutory body is responsible for regulating and developing the insurance industry in India?", o: ["SEBI", "RBI", "IRDAI", "PFRDA"], a: 2 },
+    { q: "What is the maximum age limit up to which an individual can function as an active insurance agent under IRDAI regulations?", o: ["Automated 60 years", "65 years", "70 years", "There is no upper age limit as long as the person is fit and holds a valid license"], a: 3 },
+    { q: "A policyholder can approach the Insurance Ombudsman if the total value of the claim or relief sought does not exceed:", o: ["₹10 Lakhs", "₹20 Lakhs", "₹30 Lakhs", "₹50 Lakhs"], a: 2 },
+    { q: "An insurance agent who is found guilty of fraudulent misrepresentation can face cancellation of license and a fine up to:", o: ["₹5,000", "₹10,000", "₹50,000", "₹1,00,000"], a: 1 },
+    { q: "If a policyholder is unsatisfied with the terms of a newly purchased life insurance policy, they can return it within the 'Free Look Period,' which standardly lasts for:", o: ["7 days", "15 days", "45 days", "60 days"], a: 1 },
+    { q: "Which consumer protection tier handles insurance disputes where the claim value is above ₹2 Crores but below ₹10 Crores?", o: ["District Consumer Commission", "State Consumer Commission", "National Consumer Commission", "Insurance Ombudsman"], a: 2 },
+    { q: "What is the fee required to be paid by a consumer when filing a complaint with the Insurance Ombudsman?", o: ["₹100", "₹500", "1% of the claim value", "No fee (It is entirely free)"], a: 3 },
+    { q: "The 'Grievance Redressal Officer' (GRO) of an insurance company must acknowledge a customer's complaint within how many days of receipt?", o: ["3 days", "7 days", "15 days", "30 days"], a: 0 },
+    { q: "What is the main objective of the Integrated Grievance Management System (IGMS) launched by IRDAI?", o: ["To automate the underwriting of life policies", "To provide a centralized online platform for tracking consumer complaints", "To calculate insurance agent commissions", "To sell micro-insurance products online"], a: 1 },
+    { q: "Offering a portion of the agent's commission to a prospect as an inducement to buy an insurance policy is called 'Rebating.' Under which section of the Insurance Act, 1938 is this illegal?", o: ["Section 41", "Section 45", "Section 38", "Section 39"], a: 0 },
+    { q: "Which life insurance product provides pure risk cover with no maturity or savings benefit if the insured survives the term?", o: ["Whole Life Insurance", "Endowment Policy", "Term Insurance", "Money Back Policy"], a: 2 },
+    { q: "In a 'Money Back Policy,' survival benefits are paid out to the policyholder:", o: ["Only at the final maturity date", "At periodic intervals during the term of the policy", "Only when the policyholder is hospitalized", "To the nominee only after the death of the life assured"], a: 1 },
+    { q: "What type of life insurance policy links its returns directly to the performance of stock and debt markets?", o: ["Traditional Participating Policy", "Unit Linked Insurance Plan (ULIP)", "Term Assurance", "Annuity Plan"], a: 1 },
+    { q: "Which type of life insurance product is specifically designed to provide a steady stream of income to an individual during their retirement years?", o: ["Keyman Insurance", "Mortgage Redemption Insurance", "Annuity / Pension Plan", "Child Career Plan"], a: 2 },
+    { q: "What is the 'Grace Period' allowed for a life insurance policy where the premiums are paid on an annual or half-yearly basis?", o: ["15 days", "30 days", "45 days", "60 days"], a: 1 },
+    { q: "If a policyholder stops paying premiums after 3 years but decides not to withdraw the money, the policy is converted into a:", o: ["Lapsed policy", "Paid-Up policy", "Surrendered policy", "Void policy"], a: 1 },
+    { q: "What is the process of evaluating a medical and financial risk profile to determine the appropriate premium rate for an applicant called?", o: ["Fact-finding", "Underwriting", "Claims processing", "Actuarial audit"], a: 1 },
+    { q: "An applicant who has an average life expectancy and poses a standard level of risk to the insurance company is classified as a:", o: ["Preferred Risk", "Standard Risk", "Sub-standard Risk", "Declined Risk"], a: 1 },
+    { q: "What is a 'Rider' in a life insurance contract?", o: ["The agent who sells the policy", "A primary clause that terminates the policy", "An extra add-on benefit attached to the base policy for an additional premium", "The penalty fee for late premium payments"], a: 2 },
+    { q: "According to Section 45 of the Insurance Act, a life insurance policy cannot be called into question by an insurer on the grounds of misstatement after the expiry of how many years?", o: ["1 year", "2 years", "3 years", "5 years"], a: 2 },
+    { q: "Which document serves as evidence that an insurance contract has been formally concluded between the insurer and the policyholder?", o: ["Proposal Form", "First Premium Receipt (FPR)", "Policy Document", "Agent's Confidential Report"], a: 2 },
+    { q: "The person named in a life insurance policy to receive the claim benefits in the event of the sudden death of the life assured is known as the:", o: ["Proposer", "Nominee", "Assignor", "Underwriter"], a: 1 },
+    { q: "What is the legal process of transferring the absolute rights, title, and interest of a life insurance policy from one person to another called?", o: ["Nomination", "Endorsement", "Assignment", "Revival"], a: 2 },
+    { q: "If a life insurance claim occurs within three years from the date of risk commencement or revival, it is categorized as an:", o: ["Early Death Claim", "Non-early Death Claim", "Standard Claim", "Invalid Claim"], a: 0 },
+    { q: "Which of the following documents is mandatory to process a death claim?", o: ["Original driving license of the nominee", "Death Certificate issued by a local municipal body", "School leaving certificate of the agent", "Income tax returns of the nominee"], a: 1 },
+    { q: "A 'Maturity Claim' under a life insurance policy arises when:", o: ["The life assured passes away prematurely", "The life assured survives till the end of the designated policy term", "The policyholder surrenders the contract within 6 months", "The agent resigns from the firm"], a: 1 },
+    { q: "If an insured person commits suicide within 12 months from the date of inception of a life insurance policy, what will the insurer typically pay?", o: ["The entire Sum Assured", "Double the Sum Assured as an accidental benefit", "Nothing, except returning a specific percentage of the premiums paid (usually 80%)", "Full claim plus accumulated bonuses"], a: 2 },
+    { q: "What is the First Premium Receipt (FPR) proof of?", o: ["That the insurance policy has matured", "That the insurance company has accepted the risk and coverage has commenced", "That the proposal form has been rejected", "That the nominee has been successfully changed"], a: 1 },
+    { q: "Who signs the 'Agent's Confidential Report' (ACR) during the policy issuance process?", o: ["The Medical Examiner", "The Proposer", "The Insurance Agent", "The Insurance Ombudsman"], a: 2 },
+    { q: "When a policy is assigned 'Conditionally,' the rights in the policy revert back to the original policyholder if:", o: ["The assignee dies before the assignor", "The policyholder fails to pay the next premium", "The insurance company goes into liquidation", "The nominee objects to the assignment"], a: 0 },
+    { q: "Health insurance policies that reimburse the actual expenses incurred during hospitalization up to a set limit are known as:", o: ["Fixed Benefit Plans", "Indemnity Plans", "Defined Benefit Plans", "Investment Plans"], a: 1 },
+    { q: "What is the standard 'Waiting Period' for pre-existing diseases (PED) in most commercial health insurance policies as per modern IRDAI regulations?", o: ["1 year", "Up to 3 or 4 years (or as specified by product guidelines)", "10 years", "There is never a waiting period for pre-existing illnesses"], a: 1 },
+    { q: "A system where a health insurer settles the hospital bills directly with network hospitals without the insured paying out-of-pocket is called:", o: ["Reimbursement facility", "Cashless facility", "Co-payment facility", "Deductible facility"], a: 1 },
+    { q: "What does 'TPA' stand for in health insurance administration?", o: ["Total Premium Account", "Third Party Administrator", "Terminal Patient Allocation", "Trust Policy Association"], a: 1 },
+    { q: "Which of the following types of motor insurance cover is strictly mandatory by law for all vehicles operating in public places in India?", o: ["Comprehensive Insurance Cover", "Personal Accident Cover for Passengers", "Third-Party Liability Insurance Cover", "Zero Depreciation Cover"], a: 2 },
+    { q: "In health insurance, a 'Deductible' is:", o: ["A discount given for good health records", "A fixed amount of the hospital bill that the insured must pay before the insurance company pays its share", "The commission paid out to a broker", "The bonus added to the sum insured every year"], a: 1 },
+    { q: "Fire insurance policies standardly exclude losses arising from which of the following perils unless specifically covered by an add-on?", o: ["Lightning strike", "Explosion of domestic boilers", "War, invasion, and nuclear perils", "Aircraft damage"], a: 2 },
+    { q: "Marine Cargo Insurance covers losses incurred during the transit of goods via:", o: ["Sea routes only", "Air and rail routes only", "Road routes only", "Sea, air, rail, road, and inland waterways"], a: 3 },
+    { q: "What is a 'No Claim Bonus' (NCB) in motor insurance?", o: ["A cash payout given to the driver if they do not meet with an accident", "A premium discount reward given at renewal for a claim-free policy year", "A penalty fee charged for not filing a claim on time", "Extra compensation given to third-party victims"], a: 1 },
+    { q: "What does the 'Co-payment' clause in a health insurance policy signify?", o: ["The policy is shared between two distinct insurance agents", "The insurer and the insured agree to share the claim expenses in a pre-defined percentage (e.g., 10:90)", "The premium is paid by two different family members", "The hospital bills are split across two distinct calendar years"], a: 1 }
+];
+
+const form = document.getElementById('quizForm');
+
+questions.forEach((item, index) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+
+    const qText = document.createElement('div');
+    qText.className = 'question-text';
+    qText.innerText = `${index + 1}. ${item.q}`;
+    block.appendChild(qText);
+
+    const optsUl = document.createElement('ul');
+    optsUl.className = 'options';
+
+    item.o.forEach((opt, oIdx) => {
+        const li = document.createElement('li');
+        li.className = 'option-item';
+
+        const label = document.createElement('label');
+        label.setAttribute('for', `q${index}_o${oIdx}`);
+        label.id = `lbl_q${index}_o${oIdx}`;
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `question${index}`;
+        input.value = oIdx;
+        input.id = `q${index}_o${oIdx}`;
+
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(opt));
+        li.appendChild(label);
+        optsUl.appendChild(li);
+    });
+
+    block.appendChild(optsUl);
+    form.appendChild(block);
+});
+
+function gradeQuiz() {
+    let score = 0;
+
+    questions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="question${index}"]:checked`);
+
+        item.o.forEach((_, oIdx) => {
+            const label = document.getElementById(`lbl_q${index}_o${oIdx}`);
+            if (label) {
+                label.className = '';
+            }
+        });
+
+        const correctLabel = document.getElementById(`lbl_q${index}_o${item.a}`);
+        if (correctLabel) {
+            correctLabel.className = 'correct-ans';
+        }
+
+        if (selected) {
+            const userAns = parseInt(selected.value, 10);
+            if (userAns === item.a) {
+                score++;
+            } else {
+                const wrongLabel = document.getElementById(`lbl_q${index}_o${userAns}`);
+                if (wrongLabel) {
+                    wrongLabel.className = 'wrong-ans';
+                }
+            }
+        }
+    });
+
+    const resultBox = document.getElementById('result-box');
+    resultBox.style.display = 'block';
+    const statusText = score >= 17 ? '🎉 PASS' : '❌ FAIL';
+    resultBox.className = score >= 17 ? 'pass' : 'fail';
+    resultBox.innerHTML = `You Scored: ${score} / ${questions.length} (${Math.round((score / questions.length) * 100)}%)<br>Exam Status: ${statusText}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
